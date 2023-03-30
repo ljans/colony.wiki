@@ -1,7 +1,7 @@
-### Chapters
+### Table of Contents
 
-1. [Basic principle and terminology](Home)
-1. [Assigning data](Assigning-data)
-1. [Formatting and localization](Formatting-and-localization)
-1. [Special features](Special-features)
-1. [Further considerations](Further-considerations)
+1. [Basic Principle and Terminology](Home)
+1. [Dynamic Attributes](Dynamic-Attributes)
+1. [Formatting and Localization](Formatting-and-Localization)
+1. [Special Handlers](Special-Handlers)
+1. [Advanced Usage](Advanced-Usage)

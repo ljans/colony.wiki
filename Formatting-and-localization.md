@@ -1,38 +1,51 @@
-*Colony* is also able to format the data you've assigned to a feature.
-This is where the features expression comes into play.
+*Colony* is able to format the data you've assigned to an attribute.
+For this, the attribute level 0 is used as template for the final attribute value.
 Internally, the PHP function [`sprintf`](https://www.php.net/manual/function.sprintf.php) evaluates all possible placeholders it contains with the assigned data.
-In the following [example](https://lab.luniverse.de/colony/demo/?example=2.1.%20Formatting%20single%20values), the word "wonderful" is embedded into the element's value "Hello world!" using the appropriate placeholder `%s`.
+In the following [example](https://lab.luniverse.de/colony/demo/?example=6), the word "wonderful" is embedded into the element's value "Hello world!" using the placeholder `%s`.
 
-```php
-$data = [
-	'adjective' => 'wonderful',
-];
+```json
+{
+	"adjective": "wonderful"
+}
 ```
 
 ```html
 <input value="Hello %s world!" :value="adjective">
 ```
 
-It's also allowed to have an expression contain multiple placeholders.
-In this case, a non-associative array should be assigned to the feature, like the following [example](https://lab.luniverse.de/colony/demo/?example=2.2.%20Formatting%20multiple%20values) illustrates:
+It's also possible to build up an attribute value from multiple placeholders.
+This can be done by assigning a numeric array to the attribute, as the following [example](https://lab.luniverse.de/colony/demo/?example=7) illustrates:
 
-```php
-$data = [
-	'dimensions' => [90, 38.5],
-];
+```json
+{
+	"dimensions": [90, 38.5]
+}
 ```
 
 ```html
-<div :text="dimensions">The size is %d by %.2f meters.</div>
+<input :value="dimensions" value="The size is %d by %.2f meters.">
 ```
 
-Check out the manual of [`sprintf`](https://www.php.net/manual/function.sprintf.php) to learn more about its numerous formatting options.
+Another option is to specify a comma-separated list of array keys, as done in this [example](https://lab.luniverse.de/colony/demo/?example=8):
+
+```json
+{
+	"one": "Hello",
+	"two": "World"
+}
+```
+
+```html
+<input value="%s %s!" :value="one,two">
+```
+
+Check out the manual of [`sprintf`](https://www.php.net/manual/function.sprintf.php) to learn more about its extensive formatting options.
 
 
-## Date formatting
+## Date Formatting
 
-When you assign a PHP object to a feature, *Colony* will invoke the method `format` of this object with the expression as parameter.
-This can especially be used to format `DateTime`-objects, as the following example shows:
+*Colony* also supports formatting `DateTime`-objects, in which case the attribute level 0 acts as parameter `$format` of the [DateTime::format](https://www.php.net/manual/datetime.format.php) method.
+Because these objects can't be specified using JSON, the following [example](https://lab.luniverse.de/colony/demo/?example=9) is given in PHP:
 
 ```php
 $data = [
@@ -41,17 +54,17 @@ $data = [
 ```
 
 ```html
-<div :text="now">Y-m-d, H:i:s</div>
+<input :value="now" value="Y-m-d, H:i:s">
 ```
 
-All allowed format characters can be looked up on the [manual page](https://www.php.net/manual/datetime.format.php).
+All available formatting characters can be looked up on the [manual page](https://www.php.net/manual/datetime.format.php).
 This approach is easy and sufficient for most practical purposes, but has certain limitations:
 
 - Embedding dates directly into text (without separate elements) is laborious, because most letters in the text must be escaped.
 - The textual representations of the month (`F`) and day of week (`l`) can't be localized without further work.
 
 <details>
-<summary><strong>Advanced guide:</strong> How to overcome this issues</summary>
+<summary><strong>Deep dive:</strong> How to overcome this issues</summary>
 
 Unlike `DateTime`, the PHP class `IntlDateFormatter` does not have these limitations, but is also more difficult to handle.
 The following code provides a proxy class for the bulky `IntlDateFormatter` and a factory for even simpler instantiation with page-wide localization settings:
@@ -98,7 +111,7 @@ To make use of this, first set up a factory with the desired locale and timezone
 $dateProxyFactory = new DateProxyFactory('de-DE', 'Europe/Berlin');
 ```
 
-Then you can construct a `DateProxy` instance from any `DateTime` object and assign it to a feature, as the following example shows.
+Then construct a `DateProxy` instance from any `DateTime` object and assign it to an attribute, as the following example shows.
 Note that `IntlDateFormatter` works with [other format characters](https://unicode-org.github.io/icu/userguide/format_parse/datetime/#date-field-symbol-table) than `DateTime`.
 In addition, text can easily be added to a date by wrapping it in single quotes <kbd>'</kbd>.
 
@@ -109,13 +122,13 @@ $data = [
 ```
 
 ```html
-<div :text="now">'Heute ist' EEEE, 'der' dd. LLLL YYYY</div>
+<input :value="now" value="'Heute ist' EEEE, 'der' dd. LLLL YYYY">
 ```
 
 </details>
 
 
-## Outsourcing expressions
+## Expressions
 
 *Colony* provides another abstraction layer to separate the pure structure of an HTML template and accompanying text like navigational items or alert messages alongside the actual content.
 To make use of this, create a `.ini` file defining some expressions by keys in the regular syntax for initialization files.
@@ -141,44 +154,54 @@ To load such an expression file, invoke the following method of a *Colony* insta
 $colony->loadExpressionFile('path/to/filename.ini');
 ```
 
-This will cause the engine to check for each feature, whether its expression matches a key in of the provided expression files.
+This will cause the engine to check for each attribute, whether its value matches a key in of the provided expression files.
 If so, it gets replaced with the associated expression from the file.
-For [example](https://lab.luniverse.de/colony/demo/?example=2.3.%20Outsourcing%20expressions), the `value` of the following element would be set to "This is an expression" using the expression file from before.
+For [example](https://lab.luniverse.de/colony/demo/?example=10), the `value` of the following element would be set to "This is an expression" using the expression file from before.
 
 ```html
 <input value="KEY">
 ```
 
-This also works for the text-attribute and can utilize placeholders.
-If the expression file contains a `KEY` inside a `GROUP`, you can refer to it by `GROUP.KEY`, as the following [example](https://lab.luniverse.de/colony/demo/?example=2.3.%20Outsourcing%20expressions) shows:
+Expression are substituted before data is assigned to an attribute, so they may also contain placeholders.
+If the expression file contains a `KEY` inside a `GROUP`, you can refer to it by `GROUP.KEY`.
+The following [example](https://lab.luniverse.de/colony/demo/?example=11) illustrates this:
 
 ```ini
 [MESSAGES]
 WELCOME="Hello, %s!"
 ```
 
-```php
-$data = [
-	'username' => 'Alice',
-];
+```json
+{
+	"username": "Alice"
+}
 ```
 
 ```html
-<div :text="username">MESSAGES.WELCOME</div>
+<input value="MESSAGES.WELCOME" :value="username">
 ```
 
-Note that you can also outsource formatting characters for dates.
+Note that you can also use expressions to format dates.
 This offers a great localization opportunity: Simply create one expression file for each locale you want to support, defining the same keys but with different date and numbering formats, translated text, etc.
 Then just load the respective expression file for the desired locale.
 
 
-## Making expressions dynamic
+## Dynamic Expressions
 
 Until now, expression had to be statically specified in a template file.
-But sometimes, you also want to determine them from within your code.
-For this case, *Colony* offers another technique, the *early* selector, utilizing a dot <kbd>.</kbd> as default prefix.
-It basically works just like the *late* selector you already know, but acts before instead of after the expression is substituted.
-This way, the *late* expression can be made up of another *early* expression that gets rendered using a property selected by the early selector, as the following [example](https://lab.luniverse.de/colony/demo/?example=2.4.%20Dynamic%20expressions) shows:
+But sometimes, you also want to determine them dynamically.
+For this case, *Colony* utilizes more attribute levels.
+The order of processing is as follows:
+
+- Substitute the level 0 attribute with a possible expression
+- Assign the data from level 1 and derive a new value
+- Substitute the current value with a possible expression
+- Assign the data from level 2 and derive a new value
+- Substitute the current value with a possible expression
+- ...
+- Substitute the current value with a possible expression
+
+The following [example](https://lab.luniverse.de/colony/demo/?example=12) shows the opportunities this provides:
 
 ```ini
 [PAGES]
@@ -186,15 +209,15 @@ START=Homepage
 USER=Profile of %s
 ```
 
-```php
-$data = [
-	'page' => 'user',
-	'username' => 'Alice',
-];
+```json
+{
+	"page": "user",
+	"username": "Alice"
+}
 ```
 
 ```html
-<div .text="page" :text="username">PAGES.%s</div>
+<input value="PAGES.%s" :value="page" ::value="username">
 ```
 
-Note that user inputs should never be selected using the early selector, otherwise the user could be able to manipulate the expression.
+Note that user inputs should never be used directly with this technique, otherwise the user could manipulate the assignment and display internal data.
