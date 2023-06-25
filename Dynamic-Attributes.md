@@ -1,5 +1,5 @@
-In general, the *Colony* engine is provided with data in the form of associative PHP arrays.
-Throughout this documentation, they will be represented by JSON objects, for example:
+The *Colony* engine operates on data in the form of associative arrays or objects.
+Throughout this documentation, they will be represented using JSON, for example:
 
 ```json
 {
