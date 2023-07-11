@@ -9,7 +9,7 @@ Pure text alongside HTML elements will not be taken into account, meaning neithe
 </div>
 ```
 
-Instead, you can make use of the virtual element `<:>` that will be skipped by the renderer, as the following [example](https://lab.luniverse.de/colony/demo/?example=18) shows:
+Instead, you can make use of the virtual element `<:>` that will be skipped by the renderer, as the following [example](https://lab.luniverse.de/colony/demo/?example=20) shows:
 
 ```ini
 EXPRESSIONKEY=Hello
@@ -23,7 +23,7 @@ EXPRESSIONKEY=Hello
 
 ```html
 <div>
-	<: :text="data">%s</:>
+	<: :text="data" />
 	<span>Lorem ipsum</span>
 	<:>EXPRESSIONKEY</:>
 </div>
@@ -67,24 +67,3 @@ $colony = new Colony($config, [
 
 It's also possible to create your own handler by extending the class `Colony\Handler` and implementing its method `process`.
 Have a look at the other handlers on how to do this.
-
-
-## Closing remarks
-
-*Colony* has automatic protection from XSS (Cross-Site-Scripting), that means potentially dangerous user inputs like in the following example won't create new elements or change the document structure:
-
-```php
-$data = [
-	'text' => '<span>Hello World</span>',
-];
-```
-
-```html
-<div :text></div>
-```
-
-The underlying technology does not support `UTF-8` encoded characters like `ä`, `ö`, `ü` in templates.
-To avoid this, you can either use the `text`-attribute to dynamically set element contents using a dataset, use expressions for static text or change the engine's core method `getDocument`.
-
-If you want to give feedback to improve *Colony*, feel free to start a discussion on GitHub.
-In case you spotted a bug, please file an issue, so I can fix it.

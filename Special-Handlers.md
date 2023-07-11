@@ -127,11 +127,43 @@ This is done by treating an element's text content as level 0 value of the artif
 <div :text="one,two">%s wonderful %s!</div>
 ```
 
+Because the integrated core handler for setting attribute values (and therefore implicitly also the `TextHandler`) has protection from Cross-Site-Scripting, potentially dangerous user inputs like in the following [example](https://lab.luniverse.de/colony/demo/?example=18) can't create new elements or change the document structure:
+
+```json
+{
+	"input": "<span>Hello World</span>"
+}
+```
+
+```html
+<div :text="input"></div>
+```
+
+If you explicitly *want* to do this, use the `HTMLHandler` instead.
+
+
+## `HTMLHandler`
+
+The `HTMLHandler` is associated with the attribute stack `html`.
+It gets processed similar to the `TextHandler`, but the resulting HTML is able to expand on the document structure of the current node, as the following [example](https://lab.luniverse.de/colony/demo/?example=19) shows:
+
+```json
+{
+	"input": "<span>Hello World</span>"
+}
+```
+
+```html
+<div :html="input"></div>
+```
+
+This handler should *not* be used in combination with unfiltered user inputs.
+
 
 ## `AppendHandler`
 
 When developing bigger projects, templates can quickly get complicated and repetitive, for example because of common headers or menus.
-To avoid this, it's possible to split up a large document into smaller portions and append them to elements in a "main" template using the `append`-attribute.
+To avoid this, it's possible to split up a large document into smaller portions and append them to elements in a "main" template using the attribute stack `append`.
 
 For example, a partial template `menu.html` can have the following content:
 
@@ -156,5 +188,4 @@ This document fragment can then be appended to a node of another template in the
 </html>
 ```
 
-It's important to know that partial templates must only contain one root element.
-Check out the chapter [Advanced Usage](Advanced-Usage) for a trick to enclose multiple elements by a virtual element that won't be rendered itself.
+Before that, the `append` attribute stack is processed just like any other, thereby offering to set the filename dynamically too.
