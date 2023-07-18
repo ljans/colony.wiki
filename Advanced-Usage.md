@@ -33,6 +33,25 @@ It's also possible to combine the virtual element `<:>` with the `AppendHandler`
 Try it yourself!
 
 
+## Fallbacks
+
+The levels of attribute stacks are processed in ascending order, which can be utilized to define fallback values in case the "real" data is missing. The following [example](https://lab.luniverse.de/colony/demo/?example=21) illustrates this:
+
+```json
+{
+	"customVersion": null,
+	"defaultVersion": "3.0"
+}
+```
+
+```html
+<input :value="customVersion" ::value="defaultVersion">
+```
+
+If the value of a level is `false`, `NULL`, an empty string or not assigned at all, the next level is checked.
+As soon as one "proper" level was found this way, it will make up the final attribute value.
+
+
 ## Customizing
 
 The *Colony* engine has some configurable settings that can be passed as an associative array on construction in the following way:
@@ -67,3 +86,19 @@ $colony = new Colony($config, [
 
 It's also possible to create your own handler by extending the class `Colony\Handler` and implementing its method `process`.
 Have a look at the other handlers on how to do this.
+
+
+## Encoding
+
+*Colony* is designed to work in `UTF-8` encoding.
+As consequence of the underlying mechanics, special characters like <kbd>ä</kbd>, <kbd>ö</kbd>, <kbd>ü</kbd>, <kbd>ß</kbd>, <kbd>&</kbd> will be transformed into their corresponding HTML entities (`&auml;` etc.) when using the HTML5 declaration:
+
+```html
+<meta charset="UTF-8">
+```
+
+If you need the original characters, use the traditional declaration instead:
+
+```html
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+```

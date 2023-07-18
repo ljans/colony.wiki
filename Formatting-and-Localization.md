@@ -44,7 +44,7 @@ Check out the manual of [`sprintf`](https://www.php.net/manual/function.sprintf.
 
 ## Date Formatting
 
-*Colony* also supports formatting `DateTime`-objects, in which case the attribute level 0 acts as parameter `$format` of the [DateTime::format](https://www.php.net/manual/datetime.format.php) method.
+*Colony* also supports formatting `DateTime`-objects, in which case the attribute level 0 acts as parameter `$format` of the [`DateTime::format`](https://www.php.net/manual/datetime.format.php) method.
 Because these objects can't be specified using JSON, the following [example](https://lab.luniverse.de/colony/demo/?example=9) is given in PHP:
 
 ```php

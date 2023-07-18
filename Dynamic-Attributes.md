@@ -84,7 +84,7 @@ The keys of a data array must not contain the delimiter, but the delimiter can b
 ## Boolean Attributes
 
 Besides text strings and numbers, you can also assign booleans to attributes.
-If the selected value is `false`, the related attribute won't appear in the result (which also applies if the value is `NULL` or does not exist at all).
+If the selected value is `false`, the related attribute won't appear in the result (which also applies if the value is `NULL`, an empty string or does not exist at all).
 A value of `true` will leave the attribute unchanged instead.
 This is especially useful for attributes without an actual value, as the following [example](https://lab.luniverse.de/colony/demo/?example=5) shows:
 
