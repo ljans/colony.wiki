@@ -14,16 +14,16 @@ In the following [example](https://lab.luniverse.de/colony/demo/?example=6), the
 ```
 
 It's also possible to build up an attribute value from multiple placeholders.
-This can be done by assigning a numeric array to the attribute, as the following [example](https://lab.luniverse.de/colony/demo/?example=7) illustrates:
+This can be done by assigning a non-associative array to the attribute, as the following [example](https://lab.luniverse.de/colony/demo/?example=7) illustrates:
 
 ```json
 {
-	"dimensions": [90, 38.5]
+	"payment": [38.5, "dinner"]
 }
 ```
 
 ```html
-<input :value="dimensions" value="The size is %d by %.2f meters.">
+<input :value="payment" value="I paid %.2f for %s">
 ```
 
 Another option is to specify a comma-separated list of array keys, as done in this [example](https://lab.luniverse.de/colony/demo/?example=8):
